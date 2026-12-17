@@ -399,7 +399,7 @@ export default {
               this.$i18n.t("dashboard.class") +
               ": " +
               item["Action"].replace("class;", "");
-          } else if (item["Service"].startsWith("ndpi;")) {
+          } else if ((item["Service"] || "").startsWith("ndpi;")) {
             line =
               this.$i18n.t("dashboard.dpi") +
               " - " +
@@ -414,6 +414,21 @@ export default {
               this.$i18n.t("dashboard.service") +
               ": " +
               item["Service"].replace("ndpi;", "");
+          } else if (
+            (item["Src"] || "").startsWith("mac;") ||
+            (item["Dst"] || "").startsWith("mac;")
+          ) {
+            // MAC destination or missing MAC source object
+            line =
+              this.$i18n.t("dashboard.mac") +
+              " - " +
+              this.$i18n.t("dashboard.source") +
+              ": " +
+              this.formatTarget(item["Src"]) +
+              " " +
+              this.$i18n.t("dashboard.destination") +
+              ": " +
+              this.formatTarget(item["Dst"]);
           }
           if (line) {
             line =
@@ -424,6 +439,8 @@ export default {
           } else {
             return item;
           }
+        case "objects":
+          return item["key"] + " (" + item["type"] + ")";
         case "wan":
           line =
               this.$i18n.t("dashboard.divert") +

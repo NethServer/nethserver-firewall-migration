@@ -89,6 +89,13 @@ for my $rule ($fdb->get_all_by_prop('type' => 'rule')) {
         $rules_h{$rule->key}{'key'} = $rule->key;
         next;
     }
+    my $src_mac = ($rule->prop('Src') || '') =~ m/^mac;/ ? $fw->getAddress($rule->prop('Src')) : '';
+    # fw4 matches a MAC only as source: skip MAC destinations and missing MAC objects
+    if (($rule->prop('Dst') || '') =~ m/^mac;/ or (($rule->prop('Src') || '') =~ m/^mac;/ and !$src_mac)) {
+        $rules_h{$rule->key}{'key'} = $rule->key;
+        push(@skipped, $rules_h{$rule->key});
+        next;
+    }
     my $src_zone = '';
     my $src_addr = $fw->getAddress($rule->prop('Src'), 1);
     if ($src_addr) {
@@ -107,6 +114,11 @@ for my $rule ($fdb->get_all_by_prop('type' => 'rule')) {
          }
  
     } 
+    if ($src_mac) { # Shorewall ~aa-bb-cc-dd-ee-ff becomes aa:bb:cc:dd:ee:ff
+        $src_addr = [];
+        $src_mac =~ s/^~//;
+        $src_mac =~ s/-/:/g;
+    }
     my $dst_zone = '';
     my $dst_addr = $fw->getAddress($rule->prop('Dst'), 1);
     if ($dst_addr) {
@@ -148,6 +160,10 @@ for my $rule ($fdb->get_all_by_prop('type' => 'rule')) {
        'dest_ip' => $dst_addr,
        'ns_service' => '',
        'ns_tag' => ['migrated'],
+       # raw NS7 object references, linked to objects on NethSecurity
+       (($rule->prop('Src') || '') =~ m/^(host|host-group|cidr|iprange);/ ? ('ns7_src' => $rule->prop('Src')) : ()),
+       (($rule->prop('Dst') || '') =~ m/^(host|host-group|cidr|iprange);/ ? ('ns7_dst' => $rule->prop('Dst')) : ()),
+       ($src_mac ? ('src_mac' => [$src_mac]) : ()),
        %time
     );
     if ($service !~ 'any') { # match any and any+

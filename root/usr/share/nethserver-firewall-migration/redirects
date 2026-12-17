@@ -105,6 +105,8 @@ foreach my $pf ($pdb->get_all_by_prop('type', 'pf')) {
             'src_dport' => $port,
             'dest_port' => $pf->prop('Dst') || $port,
             'dest_ip' => $fw->getAddress($pf->prop('DstHost')),
+            # raw NS7 object reference, linked to an object on NethSecurity
+            (($pf->prop('DstHost') || '') =~ m/^(host|host-group|cidr|iprange);/ ? ('ns7_dst' => $pf->prop('DstHost')) : ()),
             'ns_description' => $pf->prop('Description'),
             'enabled' => $pf->prop('status') eq 'enabled' ? '1' : '0',
             'src_dip' => $pf->prop('OriDst') || '',
