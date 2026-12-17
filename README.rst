@@ -64,3 +64,4 @@ The following features will not be exported:
 - Web proxy (Squid)
 - Suricata
 - UPS (NUT)
+- Firewall objects of type MAC address, time condition, service, zone
